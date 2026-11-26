@@ -4,7 +4,7 @@ import sys
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
-tests = ['test_simulator.py', 'test_mobile.py', 'test_mobile_scroll.py', 'test_touch_wiring.py', 'test_exam_mode.py', 'test_minuterie.py']
+tests = ['test_simulator.py', 'test_mobile.py', 'test_mobile_scroll.py', 'test_touch_wiring.py', 'test_exam_mode.py', 'test_minuterie.py', 'test_new_montages.py']
 all_passed = True
 
 for t in tests:
@@ -19,7 +19,7 @@ for t in tests:
 
 if all_passed:
     print("\n======================================")
-    print("ALL 6 TEST SUITES PASSED 100%!")
+    print("ALL 7 TEST SUITES PASSED 100%!")
     print("======================================")
 else:
     sys.exit(1)

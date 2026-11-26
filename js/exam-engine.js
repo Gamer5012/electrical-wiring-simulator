@@ -806,6 +806,364 @@
         app.wr.addWire(app.cm.getTerminalById('e1_PE'), app.cm.getTerminalById('e2_PE'), '#16a34a', 'terre');
       },
       expectedTargetExerciseId: 'build_min'
+    },
+
+    // ==========================================
+    // 6. MONTAGE 4: SONNERIE FILAIRE (TYPE A)
+    // ==========================================
+    {
+      id: 'build_sonnerie',
+      type: 'build',
+      circuitMode: 'SONNERIE',
+      vvVariant: 'FR',
+      titleAr: 'تركيب دارة الجرس الكهربائي (Montage de sonnerie)',
+      titleFr: 'Montage de Sonnerie Filaire avec Bouton Poussoir',
+      categoryAr: 'التنبيه والإشعار الصوتي',
+      categoryFr: 'Sonneries et Signalisation',
+      difficulty: 'easy',
+      difficultyAr: 'مبتدئ',
+      durationMinutes: 10,
+      passingScore: 60,
+      descriptionAr: 'المطلوب إنجاز دارة جرس منزلي سلكي وفق معيار NFC 15-100: تغذية زر الجرس بالطور من القاطع 10A، إيصال سلك الراجع إلى قطب الجرس 1، وتوصيل المحايد إلى قطب الجرس 2.',
+      descriptionFr: 'Réaliser le câblage d\'une sonnerie filaire selon la norme NFC 15-100 : Alimentation du bouton poussoir par la phase, retour vers la sonnerie, et neutre sur la borne 2.',
+      tasksAr: [
+        'توصيل سلك الطور (q1_L) إلى مدخل زر الجرس الضاغط (bp1_L).',
+        'توصيل سلك الراجع من مخرج الزر (bp1_1) إلى مدخل التغذية بالجرس (son_1).',
+        'توصيل السلك المحايد (q1_N) إلى قطب المحايد بالجرس (son_2).'
+      ],
+      requirements: {
+        phaseSource: 'q1_L',
+        neutralSource: 'q1_N',
+        connections: [
+          {
+            id: 'c_phase_bp',
+            nameAr: 'تغذية زر الجرس بالطور (q1_L -> bp1_L)',
+            nameFr: 'Alimentation Phase Bouton Poussoir',
+            from: 'q1_L',
+            to: 'bp1_L',
+            role: 'phase',
+            allowedColors: ['#dc2626', '#e11d48'],
+            points: 25
+          },
+          {
+            id: 'c_bp_son',
+            nameAr: 'سلك الراجع من الزر إلى الجرس (bp1_1 -> son_1)',
+            nameFr: 'Retour Bouton vers Sonnerie',
+            from: 'bp1_1',
+            to: 'son_1',
+            role: 'retour',
+            allowedColors: ['#18181b', '#ea580c', '#78350f'],
+            points: 25
+          },
+          {
+            id: 'c_neutre_son',
+            nameAr: 'توصيل المحايد إلى الجرس (q1_N -> son_2)',
+            nameFr: 'Alimentation Neutre Sonnerie',
+            from: 'q1_N',
+            to: 'son_2',
+            role: 'neutre',
+            allowedColors: ['#2563eb', '#1d4ed8'],
+            points: 20
+          }
+        ]
+      }
+    },
+
+    // ==========================================
+    // 6. MONTAGE 4: SONNERIE FILAIRE (TYPE B - FAULT)
+    // ==========================================
+    {
+      id: 'fault_sonnerie',
+      type: 'fault',
+      circuitMode: 'SONNERIE',
+      vvVariant: 'FR',
+      titleAr: 'عطل جرس الباب: سلك الراجع مقطوع والمحايد مفصول',
+      titleFr: 'Dépannage Sonnerie: Retour coupé et Neutre déconnecté',
+      categoryAr: 'التنبيه والإشعار الصوتي',
+      categoryFr: 'Dépannage Sonnerie',
+      difficulty: 'easy',
+      difficultyAr: 'مبتدئ',
+      durationMinutes: 8,
+      passingScore: 60,
+      descriptionAr: 'قام أحد الفنيين بتمديد دارة الجرس ولكن الزر لا يُصدر أي صوت عند الضغط عليه. اكتشف الأسلاك الناقصة والمفصولة وقم بإصلاح التوصيل وفق المخطط الفني.',
+      descriptionFr: 'La sonnerie ne retentit pas lors de l\'appui sur le poussoir. Identifiez la coupure et rétablissez la liaison du retour et du neutre.',
+      tasksAr: [
+        'فحص خط التغذية بالطور والتأكد من وصوله لزر الدفع.',
+        'إصلاح وتمديد سلك الراجع الناقص بين زر الدفع ومدخل الجرس (son_1).',
+        'توصيل السلك المحايد (q1_N) بالقطب 2 للجرس لإغلاق الدارة.'
+      ],
+      faultDescriptionAr: 'سلك الراجع بين زر الجرس وقطب التغذية بالجرس مفصول، وسلك المحايد غير متصل.',
+      setupFault(app) {
+        // Only Phase to BP is connected
+        app.wr.addWire(app.cm.getTerminalById('q1_L'), app.cm.getTerminalById('bp1_L'), '#dc2626', 'phase');
+      },
+      expectedTargetExerciseId: 'build_sonnerie'
+    },
+
+    // ==========================================
+    // 7. MONTAGE 5: GÂCHE ÉLECTRIQUE (TYPE A)
+    // ==========================================
+    {
+      id: 'build_gache',
+      type: 'build',
+      circuitMode: 'GACHE',
+      vvVariant: 'FR',
+      titleAr: 'تركيب قفل الباب الكهربائي بزر داخلي ومفتاح خارجي',
+      titleFr: 'Commande de Gâche Électrique par BP Intérieur et Contact à Clé',
+      categoryAr: 'التحكم في الأبواب والمداخل',
+      categoryFr: 'Contrôle d\'Accès et Gâches',
+      difficulty: 'medium',
+      difficultyAr: 'متوسط',
+      durationMinutes: 12,
+      passingScore: 60,
+      descriptionAr: 'المطلوب إنجاز دارة فتح قفل الباب الكهربائي (Y) وفق كراس الدروس: زر داخلي (S1) وقاطعة بمفتاح خارجي (Q) موصولان بالتوازي لتشغيل القفل، مع تغذية المحايد للقفل من القاطع.',
+      descriptionFr: 'Réaliser le câblage de commande d\'une gâche électrique Y : Bouton poussoir intérieur S1 et contact à clé extérieur Q en parallèle commandant la gâche Y.',
+      tasksAr: [
+        'توصيل سلك الطور (q1_L) إلى مدخل الزر الداخلي (s1_L) وعمل جسر طور إلى مدخل المفتاح الخارجي (q_cle_L).',
+        'توصيل مخرج الزر الداخلي (s1_1) إلى مدخل القفل الكهربائي (gache_1).',
+        'توصيل مخرج المفتاح الخارجي (q_cle_1) بالتوازي إلى مدخل القفل الكهربائي (gache_1).',
+        'توصيل السلك المحايد (q1_N) إلى قطب المحايد بالقفل الكهربائي (gache_2).'
+      ],
+      requirements: {
+        phaseSource: 'q1_L',
+        neutralSource: 'q1_N',
+        connections: [
+          {
+            id: 'c_phase_s1',
+            nameAr: 'تغذية الزر الداخلي بالطور (q1_L -> s1_L)',
+            nameFr: 'Alimentation Phase Bouton S1',
+            from: 'q1_L',
+            to: 's1_L',
+            role: 'phase',
+            allowedColors: ['#dc2626', '#e11d48'],
+            points: 15
+          },
+          {
+            id: 'c_phase_qcle',
+            nameAr: 'تغذية المفتاح الخارجي بالطور (s1_L -> q_cle_L)',
+            nameFr: 'Pontage Phase Contact à Clé Q',
+            from: 's1_L',
+            to: 'q_cle_L',
+            role: 'phase',
+            allowedColors: ['#dc2626', '#e11d48'],
+            points: 15
+          },
+          {
+            id: 'c_s1_gache',
+            nameAr: 'سلك تحكم الزر الداخلي بالقفل (s1_1 -> gache_1)',
+            nameFr: 'Commande Gâche par Bouton S1',
+            from: 's1_1',
+            to: 'gache_1',
+            role: 'retour',
+            allowedColors: ['#18181b', '#ea580c', '#78350f'],
+            points: 15
+          },
+          {
+            id: 'c_qcle_gache',
+            nameAr: 'سلك تحكم المفتاح الخارجي بالقفل (q_cle_1 -> gache_1)',
+            nameFr: 'Commande Gâche par Contact à Clé Q',
+            from: 'q_cle_1',
+            to: 'gache_1',
+            role: 'retour',
+            allowedColors: ['#18181b', '#ea580c', '#78350f'],
+            points: 15
+          },
+          {
+            id: 'c_neutre_gache',
+            nameAr: 'توصيل المحايد إلى القفل (q1_N -> gache_2)',
+            nameFr: 'Alimentation Neutre Gâche Y',
+            from: 'q1_N',
+            to: 'gache_2',
+            role: 'neutre',
+            allowedColors: ['#2563eb', '#1d4ed8'],
+            points: 10
+          }
+        ]
+      }
+    },
+
+    // ==========================================
+    // 7. MONTAGE 5: GÂCHE ÉLECTRIQUE (TYPE B - FAULT)
+    // ==========================================
+    {
+      id: 'fault_gache',
+      type: 'fault',
+      circuitMode: 'GACHE',
+      vvVariant: 'FR',
+      titleAr: 'عطل قفل الباب: المفتاح الخارجي معطل ومفصول التغذية',
+      titleFr: 'Dépannage Gâche: Pontage Phase du Contact à Clé manquant',
+      categoryAr: 'التحكم في الأبواب والمداخل',
+      categoryFr: 'Dépannage Gâche',
+      difficulty: 'medium',
+      difficultyAr: 'متوسط',
+      durationMinutes: 10,
+      passingScore: 60,
+      descriptionAr: 'الزر الداخلي S1 يفتح الباب بنجاح، ولكن عند إدارة المفتاح الخارجي Q لا يستجيب القفل إطلاقاً. افحص مسارات التوصيل واكتشف سبب انقطاع التغذية عن المفتاح الخارجي.',
+      descriptionFr: 'Le bouton intérieur S1 fonctionne mais le contact à clé extérieur Q n\'actionne pas la gâche. Rétablissez le pontage de phase manquant.',
+      tasksAr: [
+        'فحص خط الطور الممتد إلى المفتاح الخارجي Q.',
+        'إعادة وصل جسر الطور بين الزر S1 والمفتاح الخارجي Q.',
+        'التحقق من عمل القفل الكهربائي بواسطة كل من الزر والمفتاح.'
+      ],
+      faultDescriptionAr: 'جسر الطور بين مدخل الزر S1 ومدخل المفتاح Q مقطوع، مما يعطل الفتح بالمفتاح.',
+      setupFault(app) {
+        // S1 works, but Q is missing phase bridge
+        app.wr.addWire(app.cm.getTerminalById('q1_L'), app.cm.getTerminalById('s1_L'), '#dc2626', 'phase');
+        app.wr.addWire(app.cm.getTerminalById('s1_1'), app.cm.getTerminalById('gache_1'), '#18181b', 'retour');
+        app.wr.addWire(app.cm.getTerminalById('q_cle_1'), app.cm.getTerminalById('gache_1'), '#18181b', 'retour');
+        app.wr.addWire(app.cm.getTerminalById('q1_N'), app.cm.getTerminalById('gache_2'), '#2563eb', 'neutre');
+      },
+      expectedTargetExerciseId: 'build_gache'
+    },
+
+    // ==========================================
+    // 8. MONTAGE 6: COMMANDE À DISTANCE & SIGNALISATION (TYPE A)
+    // ==========================================
+    {
+      id: 'build_signalisation',
+      type: 'build',
+      circuitMode: 'SIGNALISATION',
+      vvVariant: 'FR',
+      titleAr: 'تركيب نظام التحكم عن بعد والإشعار - نهار/ليل',
+      titleFr: 'Commande à Distance et Signalisation Jour/Nuit (Résidence/Immeuble)',
+      categoryAr: 'أنظمة الدخول المركزية والإشعار',
+      categoryFr: 'Contrôle d\'Accès Résidentiel',
+      difficulty: 'hard',
+      difficultyAr: 'متقدم',
+      durationMinutes: 15,
+      passingScore: 60,
+      descriptionAr: 'المطلوب إنجاز دارة التحكم عن بعد والإشعار وفق مخطط كراس الدروس: زر خارجي S2 يتصل بمبدل نهار/ليل Q لدى الحارس، بحيث يشغل القفل Y في النهار (قطب 2) ويشغل الجرس H في الليل (قطب 1). الزر الداخلي S1 وزر الحارس S3 يفتحان القفل Y مباشرة.',
+      descriptionFr: 'Réaliser le câblage complet du système de contrôle d\'accès résidentiel selon le schéma de cours : S2 via commutateur Q jour/nuit (Jour->Gâche Y, Nuit->Sonnerie H), S1 et S3 commandent directement la gâche Y.',
+      tasksAr: [
+        'توزيع خط الطور (q1_L) إلى الأزرار الثلاثة (S2, S3, S1).',
+        'توصيل مخرج الزر الخارجي (S2: 1) إلى المدخل المشترك (L) بمبدل نهار/ليل Q لدى الحارس.',
+        'توصيل مخرج الليل (Q: 1) إلى مدخل جرس الحارس (son_1).',
+        'توصيل مخرج النهار (Q: 2) إلى مدخل القفل الكهربائي (gache_1).',
+        'توصيل مخرج الزر الداخلي (S1: 1) ومخرج زر الحارس (S3: 1) بالتوازي نحو مدخل القفل (gache_1).',
+        'توصيل المحايد (q1_N) إلى قطب الجرس (son_2) وقطب القفل (gache_2).'
+      ],
+      requirements: {
+        phaseSource: 'q1_L',
+        neutralSource: 'q1_N',
+        connections: [
+          {
+            id: 'c_phase_s2',
+            nameAr: 'تغذية الزر الخارجي بالطور (q1_L -> s2_L)',
+            nameFr: 'Alimentation Phase Bouton S2',
+            from: 'q1_L',
+            to: 's2_L',
+            role: 'phase',
+            allowedColors: ['#dc2626', '#e11d48'],
+            points: 10
+          },
+          {
+            id: 'c_phase_bridges',
+            nameAr: 'جسور الطور إلى زر الحارس والزر الداخلي',
+            nameFr: 'Pontages Phase vers S3 et S1',
+            from: 's2_L',
+            to: 's3_L',
+            role: 'phase',
+            allowedColors: ['#dc2626', '#e11d48'],
+            points: 10
+          },
+          {
+            id: 'c_s2_to_q',
+            nameAr: 'وصل الزر الخارجي بمدخل المبدل المشترك (s2_1 -> q_jn_L)',
+            nameFr: 'Liaison Bouton S2 vers Commun Commutateur Q',
+            from: 's2_1',
+            to: 'q_jn_L',
+            role: 'navette',
+            allowedColors: ['#ea580c', '#18181b'],
+            points: 10
+          },
+          {
+            id: 'c_q_nuit_son',
+            nameAr: 'خط وضع الليل إلى جرس الحارس (q_jn_1 -> son_1)',
+            nameFr: 'Liaison Nuit vers Sonnerie Gardien H',
+            from: 'q_jn_1',
+            to: 'son_1',
+            role: 'navette',
+            allowedColors: ['#ea580c', '#18181b', '#78350f'],
+            points: 10
+          },
+          {
+            id: 'c_q_jour_gache',
+            nameAr: 'خط وضع النهار إلى القفل الكهربائي (q_jn_2 -> gache_1)',
+            nameFr: 'Liaison Jour vers Gâche Y',
+            from: 'q_jn_2',
+            to: 'gache_1',
+            role: 'retour',
+            allowedColors: ['#18181b', '#ea580c', '#78350f'],
+            points: 10
+          },
+          {
+            id: 'c_s1_gache_direct',
+            nameAr: 'تحكم الزر الداخلي بالقفل (s1_1 -> gache_1)',
+            nameFr: 'Commande Gâche par Bouton Intérieur S1',
+            from: 's1_1',
+            to: 'gache_1',
+            role: 'retour',
+            allowedColors: ['#18181b', '#ea580c', '#78350f'],
+            points: 10
+          },
+          {
+            id: 'c_neutre_distrib',
+            nameAr: 'توزيع المحايد للجرس والقفل (q1_N -> son_2 & gache_2)',
+            nameFr: 'Distribution Neutre vers H et Y',
+            from: 'q1_N',
+            to: 'son_2',
+            role: 'neutre',
+            allowedColors: ['#2563eb', '#1d4ed8'],
+            points: 10
+          }
+        ]
+      }
+    },
+
+    // ==========================================
+    // 8. MONTAGE 6: COMMANDE À DISTANCE & SIGNALISATION (TYPE B - FAULT)
+    // ==========================================
+    {
+      id: 'fault_signalisation',
+      type: 'fault',
+      circuitMode: 'SIGNALISATION',
+      vvVariant: 'FR',
+      titleAr: 'عطل نظام الإشعار: تبديل مقلوب بين خط النهار وخط الليل',
+      titleFr: 'Dépannage Signalisation: Inversion des sorties Jour et Nuit sur le commutateur',
+      categoryAr: 'أنظمة الدخول المركزية والإشعار',
+      categoryFr: 'Dépannage Signalisation',
+      difficulty: 'hard',
+      difficultyAr: 'متقدم',
+      durationMinutes: 12,
+      passingScore: 60,
+      descriptionAr: 'يشتكي الحارس من أنه في النهار يرن الجرس بدلاً من فتح الباب، وفي الليل يفتح الباب بدلاً من تنبيه الحارس. افحص مخارج المبدل Q واضبط خطي النهار والليل وفق المخطط الفني.',
+      descriptionFr: 'Inversion constatée entre le mode jour et le mode nuit. Corrigez le raccordement des bornes 1 et 2 sur le commutateur Q.',
+      tasksAr: [
+        'تشخيص سلوك دارة التبديل في وضعي النهار والليل.',
+        'تصحيح وصل القطب 1 (Nuit) ليرتبط بجرس الحارس (son_1).',
+        'تصحيح وصل القطب 2 (Jour) ليرتبط بمدخل القفل الكهربائي (gache_1).'
+      ],
+      faultDescriptionAr: 'مخارج المبدل مقلوبة: القطب 1 متصل بالقفل والقطب 2 متصل بالجرس، مما يعكس وظيفة النهار والليل.',
+      setupFault(app) {
+        // Correct Phase
+        app.wr.addWire(app.cm.getTerminalById('q1_L'), app.cm.getTerminalById('s2_L'), '#dc2626', 'phase');
+        app.wr.addWire(app.cm.getTerminalById('s2_L'), app.cm.getTerminalById('s3_L'), '#dc2626', 'phase');
+        app.wr.addWire(app.cm.getTerminalById('s3_L'), app.cm.getTerminalById('s1_L'), '#dc2626', 'phase');
+        app.wr.addWire(app.cm.getTerminalById('s2_1'), app.cm.getTerminalById('q_jn_L'), '#ea580c', 'navette');
+
+        // INVERTED: 1 to gache, 2 to sonnerie!
+        app.wr.addWire(app.cm.getTerminalById('q_jn_1'), app.cm.getTerminalById('gache_1'), '#ea580c', 'navette');
+        app.wr.addWire(app.cm.getTerminalById('q_jn_2'), app.cm.getTerminalById('son_1'), '#18181b', 'retour');
+
+        // Direct lines from S3 and S1
+        app.wr.addWire(app.cm.getTerminalById('s3_1'), app.cm.getTerminalById('gache_1'), '#18181b', 'retour');
+        app.wr.addWire(app.cm.getTerminalById('s1_1'), app.cm.getTerminalById('gache_1'), '#18181b', 'retour');
+
+        // Neutral
+        app.wr.addWire(app.cm.getTerminalById('q1_N'), app.cm.getTerminalById('son_2'), '#2563eb', 'neutre');
+        app.wr.addWire(app.cm.getTerminalById('son_2'), app.cm.getTerminalById('gache_2'), '#2563eb', 'neutre');
+      },
+      expectedTargetExerciseId: 'build_signalisation'
     }
   ];
 

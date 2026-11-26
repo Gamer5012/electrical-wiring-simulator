@@ -189,3 +189,29 @@ body {
   background-color: #475569;
   border-radius: 4px;
 }
+
+
+/* Montage YouTube Tutorial Buttons & Badges */
+.montage-tutorial-btn {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.montage-tutorial-btn:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+}
+
+.montage-tutorial-btn:active {
+  transform: scale(0.95);
+}

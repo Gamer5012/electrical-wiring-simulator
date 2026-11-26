@@ -85,23 +85,46 @@
     <div class="flex items-center gap-1.5 min-w-max">
       <button data-mobile-mode="SA" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 whitespace-nowrap">
         <span>1. بسيطة (SA)</span>
+        <span class="montage-tutorial-btn text-[10px] font-bold w-4 h-4 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center justify-center mr-1" title="Voir le tutoriel (YouTube)" onclick="window.tutorialsManager.openTutorial('SA', event)"><i class="fa-solid fa-question text-[9px]"></i></span>
       </button>
 
       <button data-mobile-mode="DA" class="px-3 py-1.5 rounded-xl text-xs font-black bg-blue-600 text-white shadow-md whitespace-nowrap">
         <span>2. مزدوجة (DA) [قاطعتان]</span>
+        <span class="montage-tutorial-btn text-[10px] font-bold w-4 h-4 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center justify-center mr-1" title="Voir le tutoriel (YouTube)" onclick="window.tutorialsManager.openTutorial('DA', event)"><i class="fa-solid fa-question text-[9px]"></i></span>
       </button>
 
       <button data-mobile-mode="VV" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 whitespace-nowrap">
         <span>3. ذهاب/إياب (VV)</span>
+        <span class="montage-tutorial-btn text-[10px] font-bold w-4 h-4 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center justify-center mr-1" title="Voir le tutoriel (YouTube)" onclick="window.tutorialsManager.openTutorial('VV', event)"><i class="fa-solid fa-question text-[9px]"></i></span>
       </button>
 
       <button data-mobile-mode="TL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 whitespace-nowrap">
         <span>4. مرحل نبضي (TL)</span>
+        <span class="montage-tutorial-btn text-[10px] font-bold w-4 h-4 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center justify-center mr-1" title="Voir le tutoriel (YouTube)" onclick="window.tutorialsManager.openTutorial('TL', event)"><i class="fa-solid fa-question text-[9px]"></i></span>
       </button>
 
       <!-- 5. MINUTERIE ÉLECTRIQUE (MIN) -->
       <button data-mobile-mode="MIN" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 whitespace-nowrap">
         <span>5. مؤقت السلالم (MIN)</span>
+        <span class="montage-tutorial-btn text-[10px] font-bold w-4 h-4 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center justify-center mr-1" title="Voir le tutoriel (YouTube)" onclick="window.tutorialsManager.openTutorial('MIN', event)"><i class="fa-solid fa-question text-[9px]"></i></span>
+      </button>
+
+      <!-- 6. MONTAGE DE SONNERIE (SONNERIE) -->
+      <button data-mobile-mode="SONNERIE" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 whitespace-nowrap">
+        <span>6. جرس (Sonnerie)</span>
+        <span class="montage-tutorial-btn text-[10px] font-bold w-4 h-4 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center justify-center mr-1" title="Voir le tutoriel (YouTube)" onclick="window.tutorialsManager.openTutorial('SONNERIE', event)"><i class="fa-solid fa-question text-[9px]"></i></span>
+      </button>
+
+      <!-- 7. GÂCHE ÉLECTRIQUE (GACHE) -->
+      <button data-mobile-mode="GACHE" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 whitespace-nowrap">
+        <span>7. قفل كهربائي (Gâche)</span>
+        <span class="montage-tutorial-btn text-[10px] font-bold w-4 h-4 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center justify-center mr-1" title="Voir le tutoriel (YouTube)" onclick="window.tutorialsManager.openTutorial('GACHE', event)"><i class="fa-solid fa-question text-[9px]"></i></span>
+      </button>
+
+      <!-- 8. SIGNALISATION JOUR/NUIT (SIGNALISATION) -->
+      <button data-mobile-mode="SIGNALISATION" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 whitespace-nowrap">
+        <span>8. إشعار (Jour/Nuit)</span>
+        <span class="montage-tutorial-btn text-[10px] font-bold w-4 h-4 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center justify-center mr-1" title="Voir le tutoriel (YouTube)" onclick="window.tutorialsManager.openTutorial('SIGNALISATION', event)"><i class="fa-solid fa-question text-[9px]"></i></span>
       </button>
 
       <!-- PROMINENT MOBILE EXAM PILL -->
@@ -536,6 +559,7 @@
 
   <!-- APPLICATION SCRIPTS -->
   <script src="js/audio.js"></script>
+  <script src="js/tutorials.js"></script>
   <script src="js/components.js"></script>
   <script src="js/mobile-components.js"></script>
   <script src="js/wire-router.js"></script>

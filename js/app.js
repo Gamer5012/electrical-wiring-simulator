@@ -846,10 +846,29 @@ class SimulatorApp {
         titleEl.textContent = '5. مؤقت الإنارة (Minuterie Schneider 15363) - إنارة السلالم 4 أسلاك';
         descEl.textContent = 'مؤقت إنارة أوتوماتيكي قابل للتعديل (0.5 إلى 6.5 دقيقة) مع مفتاح تحويل للإنارة المستمرة (☼) والتحكم عبر 3 أزرار ضاغطة ومصباحين وفق معيار NFC 15-100.';
         break;
+      case 'SONNERIE':
+        titleEl.textContent = '6. دارة الجرس الكهربائي (Montage de sonnerie)';
+        descEl.textContent = 'قاطع 10A يغذي زراً ضاغطاً للتحكم في رنين جرس الباب (H) وفق المعايير الفنية لنظام الإشعار الصوتي.';
+        break;
+      case 'GACHE':
+        titleEl.textContent = '7. التحكم في قفل الباب الكهربائي (Gâche électrique)';
+        descEl.textContent = 'التحكم في فتح قفل باب كهربائي (Y) إما بواسطة زر ضاغط داخلي (S1) أو قاطعة بمفتاح خارجي (Q) موصولين بالتوازي.';
+        break;
+      case 'SIGNALISATION':
+        titleEl.textContent = '8. التحكم عن بعد والإشعار (Commande à distance et signalisation Jour/Nuit)';
+        descEl.textContent = 'نظام دخول متكامل لمبنى سكني: زر خارجي S2، مبدل نهار/ليل Q لدى الحارس، جرس الحارس H، قفل الباب Y، وزران داخليان S1 و S3.';
+        break;
       default:
         titleEl.textContent = 'تركيب كهربائي مخصص (Circuit Personnalisé)';
         descEl.textContent = 'لوحة عمل حرة تمكنك من إضافة وتعديل وتحريك وحذف المكونات وتوصيلها بحرية تامة.';
         break;
+    }
+    // Append YouTube tutorial button beside circuit title
+    if (window.tutorialsManager) {
+      const tutBtn = window.tutorialsManager.renderTutorialButton(mode, 'ml-2 align-middle');
+      if (tutBtn) {
+        titleEl.innerHTML = titleEl.textContent + ' ' + tutBtn;
+      }
     }
   }
 
@@ -1255,10 +1274,13 @@ class SimulatorApp {
         ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">تركيب من الصفر</span>'
         : '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">تشخيص أعطال</span>';
 
+      const tutBtnHtml = (window.tutorialsManager) ? window.tutorialsManager.renderTutorialButton(ex.id) : '';
+
       card.innerHTML = `
         <div class="flex-1 min-w-[280px]">
           <div class="flex items-center gap-2 flex-wrap mb-1">
             <h4 class="text-sm font-bold text-white">${ex.titleAr}</h4>
+            ${tutBtnHtml}
             ${typeBadge}
             ${diffBadge}
           </div>

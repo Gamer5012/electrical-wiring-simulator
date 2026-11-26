@@ -47,6 +47,15 @@ class ComponentManager {
       case 'MIN':
         this.setupMinuterie();
         break;
+      case 'SONNERIE':
+        this.setupSonnerie();
+        break;
+      case 'GACHE':
+        this.setupGache();
+        break;
+      case 'SIGNALISATION':
+        this.setupSignalisation();
+        break;
     }
   }
 
@@ -595,6 +604,250 @@ class ComponentManager {
     this.rebuildTerminalsIndex();
   }
 
+
+  // 6. MONTAGE DE SONNERIE (SONNERIE - H)
+  setupSonnerie() {
+    this.addComponent({
+      id: 'q1',
+      type: 'disjoncteur',
+      x: 80,
+      y: 140,
+      width: 130,
+      height: 260,
+      labelFr: 'Disjoncteur 10A',
+      labelAr: 'قاطع الدارة 10A',
+      state: { isOn: true },
+      terminals: [
+        { id: 'q1_L', name: 'Disjoncteur: Borne L (Phase)', code: 'L', xOffset: 40, yOffset: 240, dir: 'bottom', type: 'phase' },
+        { id: 'q1_N', name: 'Disjoncteur: Borne N (Neutre)', code: 'N', xOffset: 90, yOffset: 240, dir: 'bottom', type: 'neutre' },
+        { id: 'q1_PE', name: 'Barrette PE (Terre)', code: 'PE', xOffset: 65, yOffset: 25, dir: 'top', type: 'terre' }
+      ]
+    });
+
+    this.addComponent({
+      id: 'bp1',
+      type: 'push_button',
+      x: 360,
+      y: 180,
+      width: 140,
+      height: 160,
+      labelFr: 'Bouton Poussoir (S1)',
+      labelAr: 'زر جرس الباب (S1)',
+      state: { isPressed: false },
+      terminals: [
+        { id: 'bp1_L', name: 'BP: Borne L (Entrée)', code: 'L', xOffset: 45, yOffset: 140, dir: 'bottom', type: 'phase' },
+        { id: 'bp1_1', name: 'BP: Borne 1 (Retour)', code: '1', xOffset: 95, yOffset: 140, dir: 'bottom', type: 'retour' }
+      ]
+    });
+
+    this.addComponent({
+      id: 'son1',
+      type: 'sonnerie',
+      x: 640,
+      y: 170,
+      width: 160,
+      height: 180,
+      labelFr: 'Sonnerie / Carillon (H)',
+      labelAr: 'الجرس الكهربائي (H)',
+      state: { isRinging: false },
+      terminals: [
+        { id: 'son_1', name: 'Sonnerie: Borne 1 (Alimentation)', code: '1', xOffset: 45, yOffset: 160, dir: 'bottom', type: 'retour' },
+        { id: 'son_2', name: 'Sonnerie: Borne 2 (Neutre)', code: '2', xOffset: 115, yOffset: 160, dir: 'bottom', type: 'neutre' }
+      ]
+    });
+
+    this.rebuildTerminalsIndex();
+  }
+
+  // 7. COMMANDE DE GÂCHE ÉLECTRIQUE (GACHE - Y)
+  setupGache() {
+    this.addComponent({
+      id: 'q1',
+      type: 'disjoncteur',
+      x: 60,
+      y: 140,
+      width: 130,
+      height: 260,
+      labelFr: 'Disjoncteur 10A',
+      labelAr: 'قاطع الدارة 10A',
+      state: { isOn: true },
+      terminals: [
+        { id: 'q1_L', name: 'Disjoncteur: Borne L (Phase)', code: 'L', xOffset: 40, yOffset: 240, dir: 'bottom', type: 'phase' },
+        { id: 'q1_N', name: 'Disjoncteur: Borne N (Neutre)', code: 'N', xOffset: 90, yOffset: 240, dir: 'bottom', type: 'neutre' },
+        { id: 'q1_PE', name: 'Barrette PE (Terre)', code: 'PE', xOffset: 65, yOffset: 25, dir: 'top', type: 'terre' }
+      ]
+    });
+
+    this.addComponent({
+      id: 's1',
+      type: 'push_button',
+      x: 320,
+      y: 70,
+      width: 135,
+      height: 150,
+      labelFr: 'BP Intérieur (S1)',
+      labelAr: 'زر داخلي للباب (S1)',
+      state: { isPressed: false },
+      terminals: [
+        { id: 's1_L', name: 'S1: Borne L (Entrée)', code: 'L', xOffset: 40, yOffset: 130, dir: 'bottom', type: 'phase' },
+        { id: 's1_1', name: 'S1: Borne 1 (Sortie)', code: '1', xOffset: 95, yOffset: 130, dir: 'bottom', type: 'retour' }
+      ]
+    });
+
+    this.addComponent({
+      id: 'q_cle',
+      type: 'contact_cle',
+      x: 320,
+      y: 270,
+      width: 135,
+      height: 150,
+      labelFr: 'Contact à clé (Q)',
+      labelAr: 'مفتاح خارجي بمفتاح (Q)',
+      state: { isClosed: false },
+      terminals: [
+        { id: 'q_cle_L', name: 'Q: Borne L (Entrée)', code: 'L', xOffset: 40, yOffset: 130, dir: 'bottom', type: 'phase' },
+        { id: 'q_cle_1', name: 'Q: Borne 1 (Sortie)', code: '1', xOffset: 95, yOffset: 130, dir: 'bottom', type: 'retour' }
+      ]
+    });
+
+    this.addComponent({
+      id: 'gache1',
+      type: 'gache',
+      x: 600,
+      y: 160,
+      width: 175,
+      height: 190,
+      labelFr: 'Gâche électrique (Y)',
+      labelAr: 'قفل الباب الكهربائي (Y)',
+      state: { isUnlocked: false },
+      terminals: [
+        { id: 'gache_1', name: 'Gâche: Borne 1 (Commande)', code: '1', xOffset: 45, yOffset: 170, dir: 'bottom', type: 'retour' },
+        { id: 'gache_2', name: 'Gâche: Borne 2 (Neutre)', code: '2', xOffset: 130, yOffset: 170, dir: 'bottom', type: 'neutre' }
+      ]
+    });
+
+    this.rebuildTerminalsIndex();
+  }
+
+  // 8. COMMANDE À DISTANCE ET SIGNALISATION JOUR/NUIT (SIGNALISATION)
+  setupSignalisation() {
+    this.addComponent({
+      id: 'q1',
+      type: 'disjoncteur',
+      x: 30,
+      y: 140,
+      width: 120,
+      height: 260,
+      labelFr: 'Disjoncteur 10A',
+      labelAr: 'قاطع الدارة 10A',
+      state: { isOn: true },
+      terminals: [
+        { id: 'q1_L', name: 'Disjoncteur: Borne L (Phase)', code: 'L', xOffset: 35, yOffset: 240, dir: 'bottom', type: 'phase' },
+        { id: 'q1_N', name: 'Disjoncteur: Borne N (Neutre)', code: 'N', xOffset: 85, yOffset: 240, dir: 'bottom', type: 'neutre' },
+        { id: 'q1_PE', name: 'Barrette PE (Terre)', code: 'PE', xOffset: 60, yOffset: 25, dir: 'top', type: 'terre' }
+      ]
+    });
+
+    this.addComponent({
+      id: 's2',
+      type: 'push_button',
+      x: 210,
+      y: 50,
+      width: 125,
+      height: 140,
+      labelFr: 'BP Extérieur (S2)',
+      labelAr: 'زر خارجي للباب (S2)',
+      state: { isPressed: false },
+      terminals: [
+        { id: 's2_L', name: 'S2: Borne L', code: 'L', xOffset: 35, yOffset: 125, dir: 'bottom', type: 'phase' },
+        { id: 's2_1', name: 'S2: Borne 1', code: '1', xOffset: 90, yOffset: 125, dir: 'bottom', type: 'retour' }
+      ]
+    });
+
+    this.addComponent({
+      id: 'q_jn',
+      type: 'commutateur_jn',
+      x: 400,
+      y: 50,
+      width: 135,
+      height: 145,
+      labelFr: 'Commutateur Q (Gardien)',
+      labelAr: 'مبدل نهار/ليل (Q)',
+      state: { position: 2 },
+      terminals: [
+        { id: 'q_jn_L', name: 'Q: Borne L (Commun)', code: 'L', xOffset: 30, yOffset: 130, dir: 'bottom', type: 'phase' },
+        { id: 'q_jn_1', name: 'Q: Borne 1 (Nuit)', code: '1', xOffset: 70, yOffset: 130, dir: 'bottom', type: 'navette' },
+        { id: 'q_jn_2', name: 'Q: Borne 2 (Jour)', code: '2', xOffset: 105, yOffset: 130, dir: 'bottom', type: 'retour' }
+      ]
+    });
+
+    this.addComponent({
+      id: 'son1',
+      type: 'sonnerie',
+      x: 640,
+      y: 40,
+      width: 150,
+      height: 155,
+      labelFr: 'Sonnerie Gardien (H)',
+      labelAr: 'جرس الحارس (H)',
+      state: { isRinging: false },
+      terminals: [
+        { id: 'son_1', name: 'Sonnerie: Borne 1', code: '1', xOffset: 45, yOffset: 140, dir: 'bottom', type: 'retour' },
+        { id: 'son_2', name: 'Sonnerie: Borne 2', code: '2', xOffset: 105, yOffset: 140, dir: 'bottom', type: 'neutre' }
+      ]
+    });
+
+    this.addComponent({
+      id: 's3',
+      type: 'push_button',
+      x: 210,
+      y: 250,
+      width: 125,
+      height: 140,
+      labelFr: 'BP Gardien (S3)',
+      labelAr: 'زر الحارس (S3)',
+      state: { isPressed: false },
+      terminals: [
+        { id: 's3_L', name: 'S3: Borne L', code: 'L', xOffset: 35, yOffset: 125, dir: 'bottom', type: 'phase' },
+        { id: 's3_1', name: 'S3: Borne 1', code: '1', xOffset: 90, yOffset: 125, dir: 'bottom', type: 'retour' }
+      ]
+    });
+
+    this.addComponent({
+      id: 's1',
+      type: 'push_button',
+      x: 400,
+      y: 250,
+      width: 125,
+      height: 140,
+      labelFr: 'BP Intérieur (S1)',
+      labelAr: 'زر داخلي للباب (S1)',
+      state: { isPressed: false },
+      terminals: [
+        { id: 's1_L', name: 'S1: Borne L', code: 'L', xOffset: 35, yOffset: 125, dir: 'bottom', type: 'phase' },
+        { id: 's1_1', name: 'S1: Borne 1', code: '1', xOffset: 90, yOffset: 125, dir: 'bottom', type: 'retour' }
+      ]
+    });
+
+    this.addComponent({
+      id: 'gache1',
+      type: 'gache',
+      x: 640,
+      y: 240,
+      width: 165,
+      height: 170,
+      labelFr: 'Gâche électrique (Y)',
+      labelAr: 'قفل الباب الكهربائي (Y)',
+      state: { isUnlocked: false },
+      terminals: [
+        { id: 'gache_1', name: 'Gâche: Borne 1', code: '1', xOffset: 45, yOffset: 155, dir: 'bottom', type: 'retour' },
+        { id: 'gache_2', name: 'Gâche: Borne 2', code: '2', xOffset: 120, yOffset: 155, dir: 'bottom', type: 'neutre' }
+      ]
+    });
+
+    this.rebuildTerminalsIndex();
+  }
+
   addComponent(comp) {
     this.components.push(comp);
   }
@@ -737,6 +990,79 @@ class ComponentManager {
         };
         break;
       }
+
+      case 'sonnerie':
+        comp = {
+          id: 'son_' + idSuffix,
+          type: 'sonnerie',
+          x: defaultX,
+          y: defaultY,
+          width: 150,
+          height: 170,
+          labelFr: 'Sonnerie (H)',
+          labelAr: 'جرس كهربائي (H)',
+          state: { isRinging: false },
+          terminals: [
+            { id: `son_${idSuffix}_1`, name: 'Sonnerie: Borne 1', code: '1', xOffset: 45, yOffset: 150, dir: 'bottom', type: 'retour' },
+            { id: `son_${idSuffix}_2`, name: 'Sonnerie: Borne 2', code: '2', xOffset: 105, yOffset: 150, dir: 'bottom', type: 'neutre' }
+          ]
+        };
+        break;
+
+      case 'gache':
+        comp = {
+          id: 'gache_' + idSuffix,
+          type: 'gache',
+          x: defaultX,
+          y: defaultY,
+          width: 165,
+          height: 180,
+          labelFr: 'Gâche électrique (Y)',
+          labelAr: 'قفل كهربائي (Y)',
+          state: { isUnlocked: false },
+          terminals: [
+            { id: `gache_${idSuffix}_1`, name: 'Gâche: Borne 1', code: '1', xOffset: 45, yOffset: 160, dir: 'bottom', type: 'retour' },
+            { id: `gache_${idSuffix}_2`, name: 'Gâche: Borne 2', code: '2', xOffset: 120, yOffset: 160, dir: 'bottom', type: 'neutre' }
+          ]
+        };
+        break;
+
+      case 'contact_cle':
+        comp = {
+          id: 'qcle_' + idSuffix,
+          type: 'contact_cle',
+          x: defaultX,
+          y: defaultY,
+          width: 135,
+          height: 150,
+          labelFr: 'Contact à clé (Q)',
+          labelAr: 'مفتاح بمفتاح (Q)',
+          state: { isClosed: false },
+          terminals: [
+            { id: `qcle_${idSuffix}_L`, name: 'Q: Borne L', code: 'L', xOffset: 40, yOffset: 130, dir: 'bottom', type: 'phase' },
+            { id: `qcle_${idSuffix}_1`, name: 'Q: Borne 1', code: '1', xOffset: 95, yOffset: 130, dir: 'bottom', type: 'retour' }
+          ]
+        };
+        break;
+
+      case 'commutateur_jn':
+        comp = {
+          id: 'qjn_' + idSuffix,
+          type: 'commutateur_jn',
+          x: defaultX,
+          y: defaultY,
+          width: 135,
+          height: 145,
+          labelFr: 'Commutateur Q',
+          labelAr: 'مبدل نهار/ليل (Q)',
+          state: { position: 2 },
+          terminals: [
+            { id: `qjn_${idSuffix}_L`, name: 'Q: Borne L', code: 'L', xOffset: 30, yOffset: 130, dir: 'bottom', type: 'phase' },
+            { id: `qjn_${idSuffix}_1`, name: 'Q: Borne 1', code: '1', xOffset: 70, yOffset: 130, dir: 'bottom', type: 'navette' },
+            { id: `qjn_${idSuffix}_2`, name: 'Q: Borne 2', code: '2', xOffset: 105, yOffset: 130, dir: 'bottom', type: 'retour' }
+          ]
+        };
+        break;
 
       case 'minuterie': {
         const minCount = this.components.filter(c => c.type === 'minuterie').length + 1;
@@ -984,6 +1310,20 @@ class ComponentManager {
             if (window.soundEngine) window.soundEngine.playRelayClack();
             handled = true;
           }
+        } else if (comp.type === 'contact_cle') {
+          comp.state.isClosed = !comp.state.isClosed;
+          if (window.soundEngine && typeof window.soundEngine.playKeyTurn === 'function') {
+            window.soundEngine.playKeyTurn(comp.state.isClosed);
+          } else if (window.soundEngine) {
+            window.soundEngine.playSwitchClick(comp.state.isClosed);
+          }
+          handled = true;
+          if (window.app) window.app.evaluateCircuit();
+        } else if (comp.type === 'commutateur_jn') {
+          comp.state.position = comp.state.position === 1 ? 2 : 1;
+          if (window.soundEngine) window.soundEngine.playSwitchClick(comp.state.position === 1);
+          handled = true;
+          if (window.app) window.app.evaluateCircuit();
         } else if (comp.type === 'minuterie') {
           // Check if clicked the mode slide switch (auto / ☼) on the right
           const switchX = comp.x + comp.width - 62;
@@ -1032,6 +1372,18 @@ class ComponentManager {
           break;
         case 'minuterie':
           this.renderMinuterie(ctx, comp);
+          break;
+        case 'sonnerie':
+          this.renderSonnerie(ctx, comp);
+          break;
+        case 'gache':
+          this.renderGache(ctx, comp);
+          break;
+        case 'contact_cle':
+          this.renderContactCle(ctx, comp);
+          break;
+        case 'commutateur_jn':
+          this.renderCommutateurJourNuit(ctx, comp);
           break;
         case 'push_button':
           this.renderPushButton(ctx, comp);

@@ -109,11 +109,60 @@ class CircuitEngine {
       }
     });
 
+
+    // Evaluate bells (sonnerie H)
+    const bells = this.cm.components.filter(c => c.type === 'sonnerie');
+    const ringingBells = [];
+    bells.forEach(bell => {
+      const t1 = bell.terminals && bell.terminals.find(t => t.code === '1' || t.code === 'L');
+      const t2 = bell.terminals && bell.terminals.find(t => t.code === '2' || t.code === 'N');
+      const t1Id = t1 ? t1.id : `${bell.id}_1`;
+      const t2Id = t2 ? t2.id : `${bell.id}_2`;
+
+      const hasPower = (allPhaseNodes.has(t1Id) && allNeutreNodes.has(t2Id)) ||
+                       (allPhaseNodes.has(t2Id) && allNeutreNodes.has(t1Id));
+
+      if (hasPower) {
+        if (!bell.state.isRinging && window.soundEngine && typeof window.soundEngine.playDoorbell === 'function') {
+          window.soundEngine.playDoorbell();
+        }
+        bell.state.isRinging = true;
+        ringingBells.push(bell.id);
+      } else {
+        bell.state.isRinging = false;
+      }
+    });
+
+    // Evaluate electric strikes (gâche Y)
+    const strikes = this.cm.components.filter(c => c.type === 'gache');
+    const unlockedStrikes = [];
+    strikes.forEach(strike => {
+      const t1 = strike.terminals && strike.terminals.find(t => t.code === '1' || t.code === 'L');
+      const t2 = strike.terminals && strike.terminals.find(t => t.code === '2' || t.code === 'N');
+      const t1Id = t1 ? t1.id : `${strike.id}_1`;
+      const t2Id = t2 ? t2.id : `${strike.id}_2`;
+
+      const hasPower = (allPhaseNodes.has(t1Id) && allNeutreNodes.has(t2Id)) ||
+                       (allPhaseNodes.has(t2Id) && allNeutreNodes.has(t1Id));
+
+      if (hasPower) {
+        if (!strike.state.isUnlocked && window.soundEngine && typeof window.soundEngine.playGacheBuzz === 'function') {
+          window.soundEngine.playGacheBuzz();
+        }
+        strike.state.isUnlocked = true;
+        unlockedStrikes.push(strike.id);
+      } else {
+        strike.state.isUnlocked = false;
+      }
+    });
+
     return {
       success: true,
       breakerTripped: false,
       litLamps,
       lampsLit: litLamps,
+      ringingBells,
+      unlockedStrikes,
       phaseNodes: allPhaseNodes,
       neutreNodes: allNeutreNodes,
       terreNodes: allTerreNodes
@@ -258,6 +307,15 @@ class CircuitEngine {
         break;
       case 'MIN':
         this.auditMinuterie(report);
+        break;
+      case 'SONNERIE':
+        this.auditSonnerie(report);
+        break;
+      case 'GACHE':
+        this.auditGache(report);
+        break;
+      case 'SIGNALISATION':
+        this.auditSignalisation(report);
         break;
       default:
         this.auditCustomCircuit(report);
@@ -693,6 +751,173 @@ class CircuitEngine {
     }
   }
 
+
+  // 6. AUDIT MONTAGE DE SONNERIE (NFC 15-100)
+  auditSonnerie(report) {
+    const rawGraph = this.buildWiringOnlyGraph();
+
+    const phaseToBp = this.pathExists('q1_L', 'bp1_L', rawGraph);
+    report.checks.push({
+      label: 'تغذية زر الجرس بالطور (Phase -> BP: L)',
+      pass: phaseToBp,
+      desc: phaseToBp ? 'الطور متصل بمدخل زر الجرس L' : 'الطور غير متصل بمدخل زر الجرس'
+    });
+
+    const bpToSon = this.pathExists('bp1_1', 'son_1', rawGraph);
+    report.checks.push({
+      label: 'سلك الراجع إلى الجرس (Retour BP -> Sonnerie: 1)',
+      pass: bpToSon,
+      desc: bpToSon ? 'سلك الراجع متصل بين الزر ومدخل الجرس' : 'سلك الراجع غير موصول بالجرس'
+    });
+
+    const neutreToSon = this.pathExists('q1_N', 'son_2', rawGraph);
+    report.checks.push({
+      label: 'سلك المحايد للجرس (Neutre -> Sonnerie: 2)',
+      pass: neutreToSon,
+      desc: neutreToSon ? 'المحايد موصول بقطب الجرس 2' : 'المحايد غير متصل بالجرس'
+    });
+
+    const isFullyOperational = phaseToBp && bpToSon && neutreToSon;
+    report.isValid = isFullyOperational;
+    report.status = isFullyOperational ? 'success' : 'error';
+
+    if (isFullyOperational) {
+      report.generalMessageAr = '✅ توصيل دارة الجرس سليم ومطابق للمواصفات! اضغط على زر الجرس لاختبار الرنين.';
+      report.generalMessageFr = 'Montage de sonnerie conforme et opérationnel !';
+      if (window.soundEngine) window.soundEngine.playSuccessChime();
+    } else {
+      report.generalMessageAr = '❌ التوصيل غير مكتمل. يرجى إتمام توصيل الطور إلى الزر، والراجع إلى الجرس، والمحايد إلى القطب 2.';
+      report.generalMessageFr = 'Câblage de sonnerie incomplet.';
+    }
+  }
+
+  // 7. AUDIT COMMANDE DE GÂCHE ÉLECTRIQUE
+  auditGache(report) {
+    const rawGraph = this.buildWiringOnlyGraph();
+
+    const phaseToS1 = this.pathExists('q1_L', 's1_L', rawGraph);
+    report.checks.push({
+      label: 'تغذية الزر الداخلي بالطور (Phase -> S1: L)',
+      pass: phaseToS1,
+      desc: phaseToS1 ? 'الطور متصل بمدخل الزر الداخلي S1' : 'الطور غير متصل بالزر S1'
+    });
+
+    const phaseToQ = this.pathExists('q1_L', 'q_cle_L', rawGraph) || this.pathExists('s1_L', 'q_cle_L', rawGraph);
+    report.checks.push({
+      label: 'تغذية القاطعة بالمفتاح بالطور (Phase -> Q: L)',
+      pass: phaseToQ,
+      desc: phaseToQ ? 'الطور متصل بمدخل المفتاح الخارجي Q' : 'الطور غير متصل بالقاطعة Q'
+    });
+
+    const s1ToGache = this.pathExists('s1_1', 'gache_1', rawGraph);
+    report.checks.push({
+      label: 'سلك تحكم الزر الداخلي بالقفل (S1 -> Gâche: 1)',
+      pass: s1ToGache,
+      desc: s1ToGache ? 'مخرج الزر S1 متصل بمدخل القفل الكهربائي Y' : 'مخرج الزر الداخلي S1 غير متصل بالقفل'
+    });
+
+    const qToGache = this.pathExists('q_cle_1', 'gache_1', rawGraph);
+    report.checks.push({
+      label: 'سلك تحكم المفتاح الخارجي بالقفل (Q -> Gâche: 1)',
+      pass: qToGache,
+      desc: qToGache ? 'مخرج المفتاح Q متصل بمدخل القفل الكهربائي Y بالتوازي' : 'مخرج المفتاح Q غير متصل بالقفل'
+    });
+
+    const neutreToGache = this.pathExists('q1_N', 'gache_2', rawGraph);
+    report.checks.push({
+      label: 'سلك المحايد للقفل الكهربائي (Neutre -> Gâche: 2)',
+      pass: neutreToGache,
+      desc: neutreToGache ? 'المحايد متصل بقطب القفل الكهربائي 2' : 'المحايد غير متصل بالقفل'
+    });
+
+    const isFullyOperational = phaseToS1 && phaseToQ && s1ToGache && qToGache && neutreToGache;
+    report.isValid = isFullyOperational;
+    report.status = isFullyOperational ? 'success' : 'error';
+
+    if (isFullyOperational) {
+      report.generalMessageAr = '✅ دارة القفل الكهربائي سليمة ومكتملة! جرّب الضغط على الزر S1 أو إدارة المفتاح Q لفتح القفل.';
+      report.generalMessageFr = 'Commande de gâche électrique conforme et opérationnelle !';
+      if (window.soundEngine) window.soundEngine.playSuccessChime();
+    } else {
+      report.generalMessageAr = '❌ التوصيل غير مكتمل. تأكد من توصيل S1 و Q بالتوازي لتغذية القفل Y والمحايد إلى القطب 2.';
+      report.generalMessageFr = 'Câblage de commande de gâche incomplet.';
+    }
+  }
+
+  // 8. AUDIT COMMANDE À DISTANCE ET SIGNALISATION (JOUR / NUIT)
+  auditSignalisation(report) {
+    const rawGraph = this.buildWiringOnlyGraph();
+
+    const phaseToS2 = this.pathExists('q1_L', 's2_L', rawGraph);
+    const phaseToS3 = this.pathExists('q1_L', 's3_L', rawGraph) || this.pathExists('s2_L', 's3_L', rawGraph);
+    const phaseToS1 = this.pathExists('q1_L', 's1_L', rawGraph) || this.pathExists('s3_L', 's1_L', rawGraph);
+    const phaseButtonsOk = phaseToS2 && phaseToS3 && phaseToS1;
+
+    report.checks.push({
+      label: 'تغذية الأزرار الضاغطة بالطور (Phase -> S1, S2, S3)',
+      pass: phaseButtonsOk,
+      desc: phaseButtonsOk ? 'الأزرار الثلاثة موصولة بخط الطور' : 'أحد أزرار التحكم غير موصول بالطور'
+    });
+
+    const s2ToQ = this.pathExists('s2_1', 'q_jn_L', rawGraph);
+    report.checks.push({
+      label: 'وصل الزر الخارجي بمبدل نهار/ليل (S2: 1 -> Q: L)',
+      pass: s2ToQ,
+      desc: s2ToQ ? 'الزر الخارجي موصول بالمدخل المشترك L للمبدل Q' : 'الزر الخارجي غير متصل بالمبدل Q'
+    });
+
+    const q1ToSon = this.pathExists('q_jn_1', 'son_1', rawGraph);
+    report.checks.push({
+      label: 'خط الليل إلى جرس الحارس (Q: 1 -> Sonnerie: 1)',
+      pass: q1ToSon,
+      desc: q1ToSon ? 'قطب الليل 1 متصل بجرس الحارس H' : 'قطب الليل 1 غير متصل بجرس الحارس'
+    });
+
+    const q2ToGache = this.pathExists('q_jn_2', 'gache_1', rawGraph);
+    report.checks.push({
+      label: 'خط النهار إلى القفل الكهربائي (Q: 2 -> Gâche: 1)',
+      pass: q2ToGache,
+      desc: q2ToGache ? 'قطب النهار 2 متصل بالقفل الكهربائي Y' : 'قطب النهار 2 غير متصل بالقفل'
+    });
+
+    const s1ToGache = this.pathExists('s1_1', 'gache_1', rawGraph);
+    report.checks.push({
+      label: 'تحكم الزر الداخلي بالقفل (S1 -> Gâche: 1)',
+      pass: s1ToGache,
+      desc: s1ToGache ? 'الزر الداخلي S1 يفتح القفل مباشرة' : 'الزر الداخلي S1 غير متصل بالقفل'
+    });
+
+    const s3ToGache = this.pathExists('s3_1', 'gache_1', rawGraph);
+    report.checks.push({
+      label: 'تحكم زر الحارس بالقفل (S3 -> Gâche: 1)',
+      pass: s3ToGache,
+      desc: s3ToGache ? 'زر الحارس S3 يفتح القفل مباشرة عن بعد' : 'زر الحارس S3 غير متصل بالقفل'
+    });
+
+    const neutreToSon = this.pathExists('q1_N', 'son_2', rawGraph);
+    const neutreToGache = this.pathExists('q1_N', 'gache_2', rawGraph) || this.pathExists('son_2', 'gache_2', rawGraph);
+    const neutreOk = neutreToSon && neutreToGache;
+
+    report.checks.push({
+      label: 'توزيع المحايد للجرس والقفل (Neutre -> H & Y)',
+      pass: neutreOk,
+      desc: neutreOk ? 'المحايد متصل بالجرس H وبالقفل Y' : 'المحايد غير موصول بشكل كامل للجرس والقفل'
+    });
+
+    const isFullyOperational = phaseButtonsOk && s2ToQ && q1ToSon && q2ToGache && s1ToGache && s3ToGache && neutreOk;
+    report.isValid = isFullyOperational;
+    report.status = isFullyOperational ? 'success' : 'error';
+
+    if (isFullyOperational) {
+      report.generalMessageAr = '✅ نظام التحكم عن بعد والإشعار سليم ومكتمل! اختبر عمل الزر الخارجي في وضع النهار (فتح القفل) ووضع الليل (رنين الجرس).';
+      report.generalMessageFr = 'Commande à distance et signalisation conforme et opérationnelle !';
+      if (window.soundEngine) window.soundEngine.playSuccessChime();
+    } else {
+      report.generalMessageAr = '❌ التوصيل غير مكتمل. يرجى استكمال مسارات أزرار التحكم ومبدل نهار/ليل وتغذية القفل والجرس.';
+      report.generalMessageFr = 'Câblage de commande et signalisation incomplet.';
+    }
+  }
+
   // BUILD DYNAMIC CONNECTIVITY GRAPH
   buildConnectivityGraph(includeImpulse = true) {
     const adj = new Map();
@@ -754,6 +979,23 @@ class CircuitEngine {
           // Internal contact connects Phase L to output terminals
           addEdge(lId, t3Id);
           addEdge(lId, t4Id);
+        }
+      } else if (comp.type === 'contact_cle' && comp.state && comp.state.isClosed) {
+        const tL = comp.terminals && comp.terminals.find(t => t.code === 'L');
+        const t1 = comp.terminals && comp.terminals.find(t => t.code !== 'L');
+        if (tL && t1) addEdge(tL.id, t1.id);
+        else addEdge(`${comp.id}_L`, `${comp.id}_1`);
+      } else if (comp.type === 'commutateur_jn') {
+        const tL = comp.terminals && comp.terminals.find(t => t.code === 'L');
+        const t1 = comp.terminals && comp.terminals.find(t => t.code === '1');
+        const t2 = comp.terminals && comp.terminals.find(t => t.code === '2');
+        const lId = tL ? tL.id : `${comp.id}_L`;
+        const t1Id = t1 ? t1.id : `${comp.id}_1`;
+        const t2Id = t2 ? t2.id : `${comp.id}_2`;
+        if (comp.state && comp.state.position === 1) {
+          addEdge(lId, t1Id);
+        } else {
+          addEdge(lId, t2Id);
         }
       } else if (comp.type === 'push_button' && includeImpulse && comp.state && comp.state.isPressed) {
         const tL = comp.terminals && comp.terminals.find(t => t.code === 'L');
@@ -939,6 +1181,34 @@ class CircuitEngine {
         this.addSolutionWire('q1_PE', 'e1_PE', '#16a34a', 'terre');
         this.addSolutionWire('e1_PE', 'e2_PE', '#16a34a', 'terre');
         break;
+
+      case 'SONNERIE':
+        this.addSolutionWire('q1_L', 'bp1_L', '#dc2626', 'phase');
+        this.addSolutionWire('bp1_1', 'son_1', '#18181b', 'retour');
+        this.addSolutionWire('q1_N', 'son_2', '#2563eb', 'neutre');
+        break;
+
+      case 'GACHE':
+        this.addSolutionWire('q1_L', 's1_L', '#dc2626', 'phase');
+        this.addSolutionWire('s1_L', 'q_cle_L', '#dc2626', 'phase');
+        this.addSolutionWire('s1_1', 'gache_1', '#18181b', 'retour');
+        this.addSolutionWire('q_cle_1', 'gache_1', '#18181b', 'retour');
+        this.addSolutionWire('q1_N', 'gache_2', '#2563eb', 'neutre');
+        break;
+
+      case 'SIGNALISATION':
+        this.addSolutionWire('q1_L', 's2_L', '#dc2626', 'phase');
+        this.addSolutionWire('s2_L', 's3_L', '#dc2626', 'phase');
+        this.addSolutionWire('s3_L', 's1_L', '#dc2626', 'phase');
+        this.addSolutionWire('s2_1', 'q_jn_L', '#ea580c', 'navette');
+        this.addSolutionWire('q_jn_1', 'son_1', '#ea580c', 'navette');
+        this.addSolutionWire('q_jn_2', 'gache_1', '#18181b', 'retour');
+        this.addSolutionWire('s3_1', 'gache_1', '#18181b', 'retour');
+        this.addSolutionWire('s1_1', 'gache_1', '#18181b', 'retour');
+        this.addSolutionWire('q1_N', 'son_2', '#2563eb', 'neutre');
+        this.addSolutionWire('son_2', 'gache_2', '#2563eb', 'neutre');
+        break;
+
     }
   }
 

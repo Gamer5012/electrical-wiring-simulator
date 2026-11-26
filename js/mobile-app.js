@@ -818,10 +818,13 @@ class MobileSimulatorApp {
         ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300">متوسط</span>'
         : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300">متقدم</span>';
 
+      const tutBtnHtml = (window.tutorialsManager) ? window.tutorialsManager.renderTutorialButton(ex.id, 'shrink-0') : '';
+
       card.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 overflow-hidden">
             <h4 class="text-xs font-bold text-white truncate">${ex.titleAr}</h4>
+            ${tutBtnHtml}
             ${diffBadge}
           </div>
           <span class="text-[10px] text-amber-300 font-mono-tech shrink-0">${ex.durationMinutes} دقيقة</span>
